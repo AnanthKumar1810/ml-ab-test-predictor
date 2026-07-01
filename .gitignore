@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# ML artifacts (too large for git — generated at runtime)
+models/*.pt
+models/*.pth
+models/*.bin
+models/*.safetensors
+models/*.lgb
+models/*.onnx
+models/best_checkpoint/
+embeddings/*.faiss
+embeddings/*.pkl
+
+# Data files
+data/*.csv
+data/*.pkl
+data/*.parquet
+
+# Results
+results/*.json
+results/*.png
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+*.env
+*.pem
+*.key
+
