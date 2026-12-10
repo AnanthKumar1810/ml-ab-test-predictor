@@ -1,5 +1,11 @@
 # 🧪 A/B Test Outcome Predictor — Bayesian Inference
 
+## Review the project
+
+**Compare experiment decisions on synthetic traffic.** After installing requirements, run `python simulate.py --n_experiments 12 --daily_traffic 5000 --max_days 30`. Compare stopping times and outcomes across methods under the same simulated traffic assumptions.
+
+[Simulation](simulate.py) · [Tests](tests/)
+
 > **Resume Bullets:**  
 > • Built a Bayesian inference model to predict A/B test outcomes 40% faster.  
 > • Reduced experiment runtime by 3 weeks average across 12 simulated tests.
