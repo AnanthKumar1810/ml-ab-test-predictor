@@ -24,6 +24,10 @@ class ExperimentArm:
     conversions: int
     revenue: Optional[float] = None
 
+    def __post_init__(self):
+        if not 0 <= self.conversions <= self.impressions:
+            raise ValueError("Require 0 <= conversions <= impressions")
+
     @property
     def conversion_rate(self) -> float:
         return self.conversions / max(self.impressions, 1)
@@ -74,6 +78,11 @@ class BayesianABPredictor:
     ) -> ABTestResult:
         """Full Bayesian analysis of a two-arm A/B test."""
 
+        if not 0.5 < business_threshold < 1.0:
+            raise ValueError("Threshold must be between 0.5 and 1, exclusive")
+        if min(control.impressions, treatment.impressions) < 1:
+            raise ValueError("Both arms need impressions")
+
         # Sample from posterior Beta distributions
         samples_a = self.rng.beta(control.alpha, control.beta, self.N_SAMPLES)
         samples_b = self.rng.beta(treatment.alpha, treatment.beta, self.N_SAMPLES)
@@ -123,6 +132,7 @@ class BayesianABPredictor:
 
     @staticmethod
     def _confidence_level(prob: float, n_total: int) -> str:
+        prob = max(prob, 1 - prob)
         if prob >= 0.97 and n_total >= 5000:
             return "high"
         elif prob >= 0.90 and n_total >= 1000:
@@ -181,13 +191,13 @@ class SequentialBayesianTest:
             return {}
         final = self.history[-1]
         decided_day = next(
-            (h["day"] for h in self.history if h["confidence"] in ("medium", "high")),
-            final["day"],
+            (h["day"] for h in self.history if h["winner"] != "undecided"),
+            None,
         )
         return {
             "decided_on_day": decided_day,
             "total_days": final["day"],
-            "days_saved_vs_classical": max(0, final["day"] - decided_day),
+            "days_saved_vs_classical": max(0, final["day"] - decided_day) if decided_day is not None else 0,
             "final_winner": final["winner"],
             "final_prob": final["prob_b_beats_a"],
         }
